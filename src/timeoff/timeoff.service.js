@@ -125,6 +125,23 @@ let TimeOffService = class TimeOffService {
       days: existing.days,
       requestId: existing.id,
     });
+    
+    const currentSnapshot = this.balanceRepository.get(
+      existing.employeeId,
+      existing.locationId,
+      existing.leaveType
+    );
+    
+    if (currentSnapshot) {
+      this.balanceRepository.upsert({
+        employeeId: existing.employeeId,
+        locationId: existing.locationId,
+        leaveType: existing.leaveType,
+        availableDays: Number(currentSnapshot.availableDays) - Number(existing.days),
+        hcmVersion: currentSnapshot.hcmVersion,
+        lastSyncedAt: new Date().toISOString(),
+      });
+    }
 
     this.timeOffRepository.deactivateReservation(id);
     const approved = this.timeOffRepository.updateStatus(id, STATUS.APPROVED, {
