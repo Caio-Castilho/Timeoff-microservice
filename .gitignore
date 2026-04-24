@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+timeoff.sqlite
+*.sqlite
+.env
+test/*.sqlite
+.DS_Store
